@@ -45,7 +45,10 @@ export function FeedbackForm({ uuid, response, updateResponse }) {
             <MatchRatingField matchRating={matchRating} setMatchRating={setMatchRating} />
           )}
           {response === REJECT && (
+            <>
             <RejectFormFields reason={reason} handleReasonChange={handleReasonChange} />
+            <MatchRatingField matchRating={matchRating} setMatchRating={setMatchRating} />
+            </>
           )}
           <button type="submit" className="button">
             Submit
