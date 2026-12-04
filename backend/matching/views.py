@@ -34,8 +34,14 @@ def review_student(request, current):
         reason = request.data.get("reason")
         match_rating = request.data.get("match_rating")
 
-        if "reason" in student_proposal.response:
+        if(student_proposal.accepted and reason):
+            return Response({"error": "Reason cannot be attached to accepted proposals!"}, 400)
+
+        if "reason" in student_proposal.response and reason:
             return Response({"error": "Reason already recorded"}, 400)
+
+        if "match_rating" in student_proposal.response and match_rating:
+            return Response({"error": "Rating already recorded"}, 400)
 
         StudentProposalService.update_reason_and_rating(student_proposal, reason, match_rating)
         return Response({"message": "Reason recorded", "success": True})
@@ -59,6 +65,8 @@ def get_proposal_active(request, student_proposal_uuid):
             "is_matched": mentor_request.is_closed_for_proposals,
             "student_name": mentor_request.student_name,
             "response_value": student_proposal.response.get("value"),
+            "has_reason": "reason" in student_proposal.response,
+            "has_rating": "match_rating" in student_proposal.response
         }
     )
 
