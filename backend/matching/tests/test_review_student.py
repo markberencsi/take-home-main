@@ -43,7 +43,7 @@ class ReviewStudentPostTestCase(TestCase):
             format="json",
         )
 
-        self.assertEqual(response.status_code, 400)
+        self.assertEqual(response.status_code, 409)
         self.assertEqual(response.data["error"], "Response already recorded")
 
     def test_rejects_accept_response_after_declined(self):
@@ -55,7 +55,7 @@ class ReviewStudentPostTestCase(TestCase):
             format="json",
         )
 
-        self.assertEqual(response.status_code, 400)
+        self.assertEqual(response.status_code, 409)
         self.assertEqual(response.data["error"], "Response already recorded")
 
 
@@ -101,7 +101,7 @@ class ReviewStudentPatchTestCase(TestCase):
             format="json",
         )
 
-        self.assertEqual(response.status_code, 400)
+        self.assertEqual(response.status_code, 409)
         self.proposal.refresh_from_db()
         self.assertEqual(
             self.proposal.response["match_rating"], 5
@@ -123,7 +123,7 @@ class ReviewStudentPatchTestCase(TestCase):
             format="json",
         )
 
-        self.assertEqual(response.status_code, 400)
+        self.assertEqual(response.status_code, 422)
         self.accepted_proposal.refresh_from_db()
         self.assertEqual(
             self.accepted_proposal.response["match_rating"], 5
@@ -157,7 +157,7 @@ class ReviewStudentPatchTestCase(TestCase):
             format="json",
         )
 
-        self.assertEqual(response.status_code, 400)
+        self.assertEqual(response.status_code, 409)
         self.assertEqual(response.data["error"], "Reason already recorded")
 
 

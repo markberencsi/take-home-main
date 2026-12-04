@@ -13,19 +13,19 @@ def review_student(request, current):
     student_proposal: StudentProposal | None = StudentProposalService.get_by_uuid(current)
 
     if not student_proposal:
-        return Response({"error": "Student proposal not found"}, 400)
+        return Response({"error": "Student proposal not found"}, 404)
 
     if request.method == "POST":
         response = request.data.get("response")
 
         if not response:
-            return Response({"error": "Missing response"}, 400)
+            return Response({"error": "Missing response"}, 422)
 
         if response not in {StudentProposal.ACCEPT, StudentProposal.REJECT}:
-            return Response({"error": "Unsupported response"}, 400)
+            return Response({"error": "Unsupported response"}, 422)
 
         if "value" in student_proposal.response:
-            return Response({"error": "Response already recorded"}, 400)
+            return Response({"error": "Response already recorded"}, 409)
 
         StudentProposalService.update_response(student_proposal, response)
         return Response({"message": "Response recorded", "success": True})
@@ -35,13 +35,13 @@ def review_student(request, current):
         match_rating = request.data.get("match_rating")
 
         if(student_proposal.accepted and reason):
-            return Response({"error": "Reason cannot be attached to accepted proposals!"}, 400)
+            return Response({"error": "Reason cannot be attached to accepted proposals!"}, 422)
 
         if "reason" in student_proposal.response and reason:
-            return Response({"error": "Reason already recorded"}, 400)
+            return Response({"error": "Reason already recorded"}, 409)
 
         if "match_rating" in student_proposal.response and match_rating:
-            return Response({"error": "Rating already recorded"}, 400)
+            return Response({"error": "Rating already recorded"}, 409)
 
         StudentProposalService.update_reason_and_rating(student_proposal, reason, match_rating)
         return Response({"message": "Reason recorded", "success": True})
